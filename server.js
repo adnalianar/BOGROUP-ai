@@ -39,7 +39,19 @@ app.post("/api/chat", async (req, res) => {
       model,
       contents: contents.length ? contents : message
     });
-
+app.get("/api/models", async (req, res) => {
+  try {
+    const pager = await ai.models.list();
+    const names = [];
+    for await (const m of pager) {
+      names.push(m.name);
+    }
+    res.json({ models: names });
+  } catch (err) {
+    console.error("MODELS ERROR:", err);
+    res.status(500).json({ error: err.message || "Model siyahısı alınmadı" });
+  }
+});
     res.json({
       type: "text",
       reply: response.text || "Boş cavab",
